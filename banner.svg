@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 284" width="1120" height="284" role="img" aria-label="FramePilot H3 — local short film studio">
+<defs><linearGradient id="sky" x1="0" x2="1" y1="0" y2=".3"><stop stop-color="#092330"/><stop offset=".6" stop-color="#144555"/><stop offset="1" stop-color="#c68669"/></linearGradient></defs>
+<rect width="1120" height="284" rx="18" fill="url(#sky)"/>
+<circle cx="936" cy="106" r="62" fill="#ffdb9b"/>
+<path fill="#144457" d="M554 192L745 136 820 149 911 130 965 144 1070 107 1120 109V208H554Z"/>
+<path fill="#092b3b" d="M0 176H1120V266Q1120 284 1102 284H18Q0 284 0 266Z"/>
+<path stroke="#eeb581" stroke-width="3" opacity=".75" d="M878 183h108m-82 9h66m-44 9h67m-92 13h67m-14 11h28m-55 12h48"/>
+<path fill="#a1e3df" d="M706 155L894 144 842 204 762 206Z"/><path fill="#4b9bad" d="M706 155L842 204 762 206Z"/><path fill="#d9f7ed" d="M751 171L792 110 834 157Z"/><path fill="#32889e" d="M792 110L794 163 834 157Z"/>
+<path stroke="#80cecb" stroke-width="2" opacity=".6" d="M695 210h183m-146 9h86m-24 10h64m-105 10h65"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="60" y="62" font-size="16" fill="#9de6d8" letter-spacing="4">LOCAL VIDEO STUDIO   /   01</text><text x="55" y="143" font-size="76" font-weight="700" fill="#fff">FramePilot <tspan fill="#a0e3d8">H3</tspan></text><text x="60" y="225" font-size="23" fill="#d0e6ed">One idea. Multiple shots. A local cut.</text></g></svg>
