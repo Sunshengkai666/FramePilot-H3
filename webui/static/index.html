@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FramePilot H3 · 总控台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <nav id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">FP</div>
+      <div class="brand-name">FramePilot H3</div>
+    </div>
+    <div class="nav-items">
+      <a class="nav-item active" data-view="create" href="#create"><span class="ico"></span><span class="txt">创作</span></a>
+      <a class="nav-item" data-view="progress" href="#progress"><span class="ico"></span><span class="txt">进度</span></a>
+      <a class="nav-item" data-view="projects" href="#projects"><span class="ico"></span><span class="txt">项目</span></a>
+      <a class="nav-item" data-view="cast" href="#cast"><span class="ico"></span><span class="txt">角色库</span></a>
+      <a class="nav-item" data-view="gallery" href="#gallery"><span class="ico"></span><span class="txt">画廊</span></a>
+      <a class="nav-item" data-view="services" href="#services"><span class="ico"></span><span class="txt">服务</span></a>
+    </div>
+    <div class="nav-foot">
+      <div class="svc" id="svc-comfy"><i class="dot"></i><span>ComfyUI</span></div>
+      <div class="svc" id="svc-agent"><i class="dot"></i><span>ComfyAgent</span></div>
+      <div class="svc" id="svc-ollama"><i class="dot"></i><span>Ollama</span></div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section id="view-create" class="view active">
+      <div class="head">
+        <h1>创作</h1>
+        <p>一句中文说出来，分镜、锁脸、接力、拼接都交给产线。</p>
+      </div>
+
+      <div class="panel">
+        <label class="lbl">说说你想拍什么</label>
+        <textarea id="idea" rows="3" placeholder="例：中国高中教室，课间，两名男生差点打起来，最后突然跳起舞"></textarea>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <div class="field"><label>总时长</label>
+            <select id="seconds">
+              <option>5</option><option selected>10</option><option>15</option>
+              <option>24</option><option>30</option><option>36</option><option>45</option><option>60</option>
+            </select>
+          </div>
+          <div class="field"><label>每镜</label>
+            <select id="each"><option selected>5</option><option>10</option><option>12</option><option>15</option></select>
+          </div>
+          <div class="field"><label>画幅</label>
+            <select id="aspect"><option selected>横屏 16:9</option><option>竖屏 9:16</option></select>
+          </div>
+          <div class="field"><label>接力长镜头</label>
+            <select id="relay"><option value="1" selected>开</option><option value="0">关</option></select>
+          </div>
+          <div class="field"><label>自动质检</label>
+            <select id="retake"><option value="0" selected>关</option><option value="1">不合格重拍1次</option><option value="2">不合格重拍2次</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <label class="lbl" style="margin:0">出场角色</label>
+          <div class="roster" id="cast-pick"></div>
+        </div>
+        <div class="row end">
+          <span class="hint" id="plan-hint"></span>
+          <button class="ghost" id="btn-plan">先看分镜</button>
+          <button class="primary" id="btn-all">写分镜并出片</button>
+        </div>
+      </div>
+
+      <div class="panel" id="script-panel" hidden>
+        <div class="panel-head">
+          <h2 id="script-title">分镜预览</h2>
+          <div class="row right">
+            <button class="ghost" id="btn-save-script">保存修改</button>
+            <button class="primary" id="btn-render">按分镜出片</button>
+          </div>
+        </div>
+        <div id="shots"></div>
+      </div>
+    </section>
+
+    <section id="view-progress" class="view">
+      <div class="head">
+        <h1>进度</h1>
+        <p>哪一镜在跑、跑到哪了、成没成，都在这一页。</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="job-title">当前没有任务</h2>
+          <div class="row right">
+            <span class="hint" id="job-eta"></span>
+            <button class="ghost" id="btn-stop">本镜后停止</button>
+          </div>
+        </div>
+        <div class="log" id="job-log"></div>
+      </div>
+      <div class="panel" id="shots-track" hidden>
+        <div class="panel-head"><h2>镜头产出</h2><span class="hint" id="track-hint"></span></div>
+        <div class="track" id="track"></div>
+      </div>
+    </section>
+
+    <section id="view-projects" class="view">
+      <div class="head">
+        <h1>项目</h1>
+        <p>历史作品都在这里，可以直接续做，也可以删进回收站再捞回来。</p>
+      </div>
+      <div class="grid" id="project-grid"></div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><h2>回收站</h2><span class="hint" id="trash-hint"></span></div>
+        <div class="grid" id="trash-grid"></div>
+      </div>
+    </section>
+
+    <section id="view-cast" class="view">
+      <div class="head">
+        <h1>角色库</h1>
+        <p>角色卡放在 ComfyAgent，这里读写同一份数据。锁脸串决定生成时像不像本人。</p>
+      </div>
+      <div class="grid" id="cast-grid"></div>
+    </section>
+
+    <section id="view-gallery" class="view">
+      <div class="head">
+        <h1>画廊</h1>
+        <p>所有成片，点开就能播。</p>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section id="view-services" class="view">
+      <div class="head">
+        <h1>服务</h1>
+        <p>三个本地服务的状态和开关。渲染前确认 ComfyUI 在线。</p>
+      </div>
+      <div class="grid" id="service-grid"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>本机信息</h2>
+          <div class="row right">
+            <span class="hint" id="reload-hint"></span>
+            <button class="ghost" id="btn-reload">重载代码</button>
+          </div>
+        </div>
+        <div class="kv" id="env-info"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toasts"></div>
+<div id="viewer" hidden><div class="viewer-box"><video id="viewer-video" controls></video><button id="viewer-close">关闭</button></div></div>
+<script src="/app.js"></script>
+</body>
+</html>
+
