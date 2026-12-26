@@ -1,4 +1,4 @@
-from director import ROOT, EXAMPLE, plan, render, release, read, save
+from director import ROOT, EXAMPLE, plan, render, release, read, save, cards, snap, secs, SHOT
 import threading, os
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -56,11 +56,38 @@ def app(parent=None, idea=None, test=False):
     eta = label(bar, '')
     eta.pack(side='left')
 
+    per = row()
+    label(per, '每镜时长  ').pack(side='left')
+    shot_len = ttk.Combobox(per, width=9, values=['5 秒', '10 秒', '12 秒', '15 秒'], state='readonly')
+    shot_len.current(0)
+    shot_len.pack(side='left', padx=(0, 10))
+    relay = tk.BooleanVar(value=False)
+    rtoggle = ttk.Checkbutton(per, text='接力长镜头（上一镜末帧接到下一镜）', variable=relay)
+    rtoggle.pack(side='left', padx=(0, 12))
+    controls.append(rtoggle)
+    cast_btn = btn(per, '载入演员表', lambda: load_cast())
+    cast_info = label(per, '未载入角色卡')
+    cast_info.pack(side='left', padx=8)
+
     def estimate(*_):
-        n = int(length.get().split()[0]) // 5
-        eta.config(text=f'{n} 镜 · 约 {3 * n} 分钟起（估算）')
+        span = int(length.get().split()[0])
+        each = int(shot_len.get().split()[0])
+        n = max(1, min(12, -(-span // each)))
+        eta.config(text=f'{n} 镜 × {each}s · 约 {3 * n} 分钟起（估算）')
     length.bind('<<ComboboxSelected>>', estimate)
+    shot_len.bind('<<ComboboxSelected>>', estimate)
     estimate()
+
+    roster = []
+
+    def load_cast():
+        nonlocal roster
+        got = cards()
+        if not got:
+            cast_info.config(text='未发现 ComfyAgent 角色卡（可跳过）')
+            return
+        roster = [dict(id=c['id'], lock=c.get('lock', ''), note=c.get('cn_note', '')) for c in got.values()]
+        cast_info.config(text='演员表：' + '、'.join(c['id'] for c in roster) + f'（{len(roster)} 位）')
 
     def infer(e=None):
         if busy:
@@ -144,6 +171,7 @@ def app(parent=None, idea=None, test=False):
             return
         data['画风'] = style.get()
         data['角色与道具'] = cast.get()
+        data['接力'] = bool(relay.get())
         data['镜头'][index].update(画面=screen.get('1.0', 'end-1c').strip(), 台词=speech.get(), 音效=sound.get())
         save(folder / '剧本.json', data)
 
@@ -159,7 +187,7 @@ def app(parent=None, idea=None, test=False):
         sound.set(x['音效'])
 
     def load(path):
-        nonlocal folder, movie, data
+        nonlocal folder, movie, data, roster
         folder = path
         data = read(path / '剧本.json')
         movie = max(path.glob('成片_*.mp4'), key=lambda p: p.stat().st_mtime, default=None)
@@ -168,6 +196,12 @@ def app(parent=None, idea=None, test=False):
         box.insert('1.0', data['要求'])
         length.set(str(5 * len(data['镜头'])) + ' 秒')
         aspect.current(int(data['竖屏']))
+        frames = (data['镜头'][0].get('帧数') if data.get('镜头') else None) or SHOT
+        shot_len.set(f'{int(secs(frames))} 秒')
+        relay.set(bool(data.get('接力')))
+        if data.get('角色表'):
+            roster = [dict(id=k, lock=v.get('锁', ''), note=v.get('附注', '')) for k, v in data['角色表'].items()]
+            cast_info.config(text='演员表：' + '、'.join(c['id'] for c in roster) + f'（{len(roster)} 位）')
         estimate()
         style.set(data['画风'])
         cast.set(data['角色与道具'])
@@ -191,7 +225,8 @@ def app(parent=None, idea=None, test=False):
             return
         via_agent = agent.get()
         request = box.get('1.0', 'end-1c').strip()
-        count = int(length.get().split()[0]) // 5
+        each = int(shot_len.get().split()[0])
+        count = max(1, min(12, -(-int(length.get().split()[0]) // each)))
         vertical = aspect.current() == 1
         commit()
         if mode in ('resume', 'redo'):
@@ -201,10 +236,12 @@ def app(parent=None, idea=None, test=False):
             if any((not x['画面'].strip() for x in data['镜头'])):
                 status.set('镜头画面不能为空。')
                 return
+            for x in data['镜头']:
+                x['帧数'] = snap(each * 24)
             if mode == 'redo':
                 x = data['镜头'][index]
                 x['重拍'] = x.get('重拍', 0) + 1
-                commit()
+            commit()
         lock(True)
         stop.clear()
         status.set('准备中…')
@@ -216,7 +253,7 @@ def app(parent=None, idea=None, test=False):
                 events.put(('log', x))
             try:
                 if mode in ('plan', 'all'):
-                    p = plan(request, count, vertical, log)
+                    p = plan(request, count, vertical, roster, log)
                     events.put(('load', p))
                 if mode == 'plan':
                     events.put(('done', '分镜已保存。可逐镜检查，再点“按分镜生成 / 续做”。'))
